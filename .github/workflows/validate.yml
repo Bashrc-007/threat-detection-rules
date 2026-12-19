@@ -1,0 +1,27 @@
+name: validate-rules
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  yara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yara-python
+      - run: python scripts/validate_yara.py
+
+  sigma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install sigma-cli pysigma-backend-splunk
+      - run: sigma check sigma/
+      - run: sigma convert -t splunk --without-pipeline sigma/

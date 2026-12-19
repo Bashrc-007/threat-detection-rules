@@ -1,0 +1,41 @@
+title: Remote Monitoring and Management (RMM) Tool Execution
+id: 058d6866-8111-4d04-a62a-c00880e10e47
+status: test
+description: |
+  Detects execution of common commercial RMM / remote access tools. Adversaries and
+  ransomware affiliates abuse these tools for persistent, signed, firewall-friendly access.
+  This is a hunting rule: correlate hits against your approved-software inventory before escalating.
+author: Ahmeda Rusdan (Bashrc-007)
+date: 2026-12-20
+references:
+  - https://attack.mitre.org/techniques/T1219/
+  - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a
+tags:
+  - attack.command-and-control
+  - attack.t1219
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    - Image|endswith:
+        - '\AnyDesk.exe'
+        - '\ScreenConnect.ClientService.exe'
+        - '\ScreenConnect.WindowsClient.exe'
+        - '\TeamViewer.exe'
+        - '\TeamViewer_Service.exe'
+        - '\rustdesk.exe'
+        - '\AteraAgent.exe'
+        - '\SRService.exe'
+        - '\SplashtopStreamer.exe'
+        - '\MeshAgent.exe'
+        - '\client32.exe'
+    - Product|contains:
+        - 'AnyDesk'
+        - 'ScreenConnect'
+        - 'RustDesk'
+        - 'NetSupport'
+  condition: selection
+falsepositives:
+  - Approved IT support tooling. Baseline per host group and allowlist sanctioned deployments.
+level: medium
